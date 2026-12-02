@@ -83,6 +83,11 @@ class RealtimeController {
   /** 启动整条链路：权限 → 采集 → 连接 → READY（synthetic 模式跳过权限与采集）。 */
   async start() {
     if (this.state !== 'IDLE' && this.state !== 'ERROR' && this.state !== 'STOPPED') return;
+    if (window.document?.querySelector?.('meta[name="pait-realtime"][content="disabled"]')) {
+      this.onError({code:'realtime_unavailable',message:'当前服务未开启实时语音。'});
+      this._setState('ERROR', { reason: 'realtime_unavailable' });
+      return;
+    }
     const remaining = Math.ceil(((RealtimeController.retryAfter || 0) - Date.now()) / 1000);
     if (remaining > 0) {
       this._setState('ERROR');

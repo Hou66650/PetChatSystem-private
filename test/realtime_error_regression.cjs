@@ -17,6 +17,14 @@ function setup(){
  return {ctx,c,controller,emit,ready,frames,events,warnings,failures,closed:()=>closed};
 }
 (async()=>{
+ await test('disabled realtime is reported before touching capture or the session API',async()=>{
+  const x=setup();
+  x.ctx.window.document={querySelector:()=>({}),addEventListener(){throw Error('capture should not start');}};
+  x.controller.state='IDLE';
+  await x.controller.start();
+  assert.equal(x.controller.state,'ERROR');
+  assert.equal(x.failures[0].code,'realtime_unavailable');
+ });
  await test('profile updates preserve the full GLM config and skip unchanged instructions',()=>{
   const x=setup();x.ready();assert.equal(x.c.updateInstructions('original'),false);assert.equal(x.frames.length,1);
   assert(x.c.updateInstructions('calm'));

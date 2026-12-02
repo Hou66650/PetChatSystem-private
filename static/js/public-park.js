@@ -33,23 +33,33 @@
 })();
 (async()=>{'use strict';
  const root=document.getElementById('pet-park'),canvas=document.getElementById('park-canvas'),status=document.getElementById('park-status'),join=document.getElementById('park-join'),leave=document.getElementById('park-leave'),select=document.getElementById('park-pet'),buttons=[...root.querySelectorAll('[data-action]')];
- // Older running servers may still cache the template without this dependency.
- if(!window.HomeAtmosphere)try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/static/js/home-atmosphere.js?v='+encodeURIComponent(root.dataset.version);script.onload=resolve;script.onerror=reject;document.head.append(script);});}catch(_){status.textContent='云海环境未能加载，请刷新页面重试。';if(join)join.disabled=true;return;}
+ // Load the same horizon module if the running server cached the older page template.
+ if(!window.ParkHorizon)try{
+  await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/static/js/park-horizon.js?v=cinematic-1';script.onload=resolve;script.onerror=reject;document.head.append(script);});
+ }catch(_){status.textContent='云海环境未能加载，请刷新页面重试。';if(join)join.disabled=true;return;}
  const harmony=/ArkWeb|OpenHarmony|HarmonyOS/i.test(navigator.userAgent);root.dataset.renderProfile=harmony?'harmony':'standard';
- const T=THREE,scene=new T.Scene();scene.fog=new T.Fog(0xa8bac1,75,230);
- const atmosphere=new HomeAtmosphere.Environment(T,scene,{lightweight:harmony}),reduced=matchMedia('(prefers-reduced-motion: reduce)');let atmosphereFrame=-Infinity;
- // Keep the cloud deck well below the rock base; distant ridges frame the horizon.
- const ridges=atmosphere.group.children[1];ridges.scale.set(1.8,1,1.8);ridges.position.y=-6;
- atmosphere.group.children[2].position.y=-23;for(const cloud of atmosphere.clouds)cloud.position.y-=5;
+ const lightweight=harmony||matchMedia('(hover: none) and (pointer: coarse)').matches;
+ const T=THREE,scene=new T.Scene();
+ scene.fog=new T.Fog(0xb6c4d5,65,250);
+ const atmosphere=new ParkHorizon.Environment(T,scene,{lightweight,version:root.dataset.version,redraw:()=>{dirty=true;}});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');let atmosphereFrame=-Infinity;
+ root.dataset.atmosphere='cinematic';
  root.dataset.environment='cloud-island';
  let renderer;try{renderer=new T.WebGLRenderer({canvas,antialias:!harmony,powerPreference:'low-power'});}catch(e){status.textContent='三维暂不可用，请返回群岛后重试。';if(join)join.disabled=true;return;}
- window.PaitWebCompat?.prepareRenderer(renderer);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
- const camera=new T.PerspectiveCamera(42,1,.1,600);camera.position.set(25,18,34);const controls=new T.OrbitControls(camera,canvas);controls.target.set(0,-1.8,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=12;controls.maxDistance=72;controls.minPolarAngle=.25;controls.maxPolarAngle=1.38;let viewScale=1;
+ window.PaitWebCompat?.prepareRenderer(renderer);renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+ const camera=new T.PerspectiveCamera(44,1,.1,880);camera.position.set(24,12.1,34);const controls=new T.OrbitControls(camera,canvas);controls.target.set(0,-1.6,0);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=12;controls.maxDistance=72;controls.minPolarAngle=.25;controls.maxPolarAngle=1.38;let viewScale=1;
  // Reserve a little space for the touch dock without changing world coordinates.
  const dock=document.querySelector('.park-dock');let dockHeight=0;
- const dockObserver=harmony?new ResizeObserver(entries=>{dockHeight=entries[0].contentRect.height;const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h){camera.setViewOffset(w,h,0,Math.min(dockHeight*.25,h*.1),w,h);dirty=true;}}):null;
+ function compose(w,h){camera.setViewOffset(w,h,0,Math.min(dockHeight*.15,h*.07),w,h);}
+ const dockObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{
+  dockHeight=dock.getBoundingClientRect().height;
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(w&&h){compose(w,h);dirty=true;}
+ }):null;
  dockObserver?.observe(dock);
- scene.add(new T.HemisphereLight(0xfffaeb,0x61755d,.85));const sun=new T.DirectionalLight(0xffecd0,1.1);sun.position.set(-15,22,10);scene.add(sun);
+ scene.add(new T.HemisphereLight(0xe1eeff,0x67685b,.79));
+ const sun=new T.DirectionalLight(0xffcf99,1.33);sun.position.copy(atmosphere.sun).multiplyScalar(35);sun.position.y+=13;scene.add(sun);
+ const fill=new T.DirectionalLight(0xd5e6ff,.38);fill.position.set(17,12,20);scene.add(fill);
  const navigation=ParkNavigation.create(JSON.parse(document.getElementById('park-navigation').textContent)),sceneLoader=new SelectedAssets.Loader(new T.GLTFLoader()),retry=document.getElementById('park-retry');
  const actors=new Map(),ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3();
  let token=null,mine=null,target=null,path=[],state=null,timer=null,epoch=0,disposed=false,raf,last=0,action='idle',actionUntil=0,lastGood=performance.now(),gesture=null,sceneReady=false,parkModel=null,dirty=true;
@@ -98,7 +108,7 @@
    const a=actors.get(p.id);if(a){a.remote=p;a.label.onclick=()=>approach(a.remote);}else load(p);
   }
  }
- function ui(){if(join)join.disabled=!!token||!sceneReady;if(select)select.disabled=!!token;if(leave)leave.hidden=!token;buttons.forEach(b=>b.disabled=!token||!sceneReady||!!facility);if(autoButton){autoButton.disabled=!token;autoButton.textContent=pauseAfterFacility?'回草坪后暂停':'自主游玩：'+(agent?.enabled?'开':'关');autoButton.setAttribute('aria-pressed',String(!!agent?.enabled));}}
+ function ui(){root.classList.toggle('park-has-session',!!token);if(join)join.disabled=!!token||!sceneReady;if(select)select.disabled=!!token;if(leave)leave.hidden=!token;buttons.forEach(b=>b.disabled=!token||!sceneReady||!!facility);if(autoButton){autoButton.disabled=!token;autoButton.textContent=pauseAfterFacility?'回草坪后暂停':'自主游玩：'+(agent?.enabled?'开':'关');autoButton.setAttribute('aria-pressed',String(!!agent?.enabled));}}
  function stop(message,notify=true){const old=token;facility=null;pauseAfterFacility=false;agent=null;aiGoal=null;lastDecision=0;token=null;mine=null;target=null;path=[];action='idle';epoch++;ui();if(old&&notify)fetch('/api/park/leave',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-Profile-Scope':root.dataset.scope},body:JSON.stringify({token:old})}).catch(()=>{});for(const id of [...actors.keys()])remove(id);dirty=true;if(message)status.textContent=message;}
  async function poll(){if(disposed||!sceneReady)return;clearTimeout(timer);if(document.hidden){timer=setTimeout(poll,1000);return;}const generation=epoch;
   try{const data=token?await request('sync',{token,...self,action:performance.now()<actionUntil?action:'idle',behavior:behavior()}):await request();if(generation!==epoch)return;apply(data);}
@@ -118,7 +128,7 @@
  canvas.addEventListener('pointercancel',()=>gesture=null);
  canvas.addEventListener('pointerup',e=>{const g=gesture;gesture=null;if(!g||g.id!==e.pointerId||!token||Math.hypot(e.clientX-g.x,e.clientY-g.y)>6)return;const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(pointer,camera);if(ray.ray.intersectPlane(plane,hit)&&(hit.x/8)**2+(hit.z/6)**2<=1){destination({x:hit.x,z:hit.z},'正在草坪上散步。');}});
  function frame(now){raf=requestAnimationFrame(frame);if(document.hidden||now-last<1000/30)return;const dt=last?Math.min((now-last)/1000,.08):0;last=now;
-  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))){renderer.setPixelRatio(Math.min(devicePixelRatio,harmony?1:1.25,Math.sqrt((harmony?900000:1800000)/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;if(harmony)camera.setViewOffset(w,h,0,Math.min(dockHeight*.25,h*.1),w,h);const nextScale=Math.max(1,Math.min(2.8,1.2/camera.aspect));camera.position.sub(controls.target).multiplyScalar(nextScale/viewScale).add(controls.target);controls.maxDistance=72*nextScale;viewScale=nextScale;camera.updateProjectionMatrix();dirty=true;}
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&(canvas.width!==Math.floor(w*renderer.getPixelRatio())||canvas.height!==Math.floor(h*renderer.getPixelRatio()))){renderer.setPixelRatio(Math.min(devicePixelRatio,harmony?1:1.25,Math.sqrt((harmony?900000:1800000)/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;compose(w,h);const nextScale=Math.max(1,Math.min(2.8,1.2/camera.aspect));camera.position.sub(controls.target).multiplyScalar(nextScale/viewScale).add(controls.target);controls.maxDistance=72*nextScale;viewScale=nextScale;camera.updateProjectionMatrix();dirty=true;}
   think(now/1000);
   let walking=false,budget=dt*moveSpeed;
   if(facility&&facility.confirmed){const f=facilitySpecs.get(facility.id),next=Math.min(ParkFacilities.length(f),facility.progress+dt*f.speed),point=ParkFacilities.sample(f,next);const occupied=(state?.players||[]).some(p=>!p.mine&&Math.hypot(point.x-p.x,point.z-p.z)<1&&Math.hypot(point.x-p.x,point.z-p.z)<Math.hypot(self.x-p.x,self.z-p.z));if(!occupied){walking=next>facility.progress;facility.progress=next;Object.assign(self,point);}if(intent)intent.textContent=occupied?'前面有伙伴，等它走开再继续。':pauseAfterFacility?'回到草坪后暂停自主游玩。':f.message;root.dataset.facility=facility.id;root.dataset.facilityProgress=facility.progress.toFixed(3);}
@@ -135,7 +145,7 @@
   }const changed=controls.update();if(!reduced.matches&&now-atmosphereFrame>=1000/(harmony?6:12)){atmosphere.update(now/1000,false);atmosphereFrame=now;dirty=true;}else if(reduced.matches&&atmosphere.time.value!==0){atmosphere.update(0,true);dirty=true;}if(dirty||changed||actors.size){renderer.render(scene,camera);dirty=false;}
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('已暂停公开游玩，回来后可以重新入园。');});
- addEventListener('pagehide',e=>{disposed=true;sceneLoader.begin();clearTimeout(timer);cancelAnimationFrame(raf);stop(null);if(!e.persisted){dockObserver?.disconnect();if(parkModel)SelectedAssets.disposeTree(parkModel);SelectedAssets.disposeTree(atmosphere.group);controls.dispose();renderer.dispose();}});
+ addEventListener('pagehide',e=>{disposed=true;sceneLoader.begin();clearTimeout(timer);cancelAnimationFrame(raf);stop(null);if(!e.persisted){dockObserver?.disconnect();if(parkModel)SelectedAssets.disposeTree(parkModel);atmosphere.dispose(SelectedAssets.disposeTree);controls.dispose();renderer.dispose();}});
  addEventListener('pageshow',e=>{if(e.persisted){disposed=false;last=0;dirty=true;if(!sceneReady)loadPark();else poll();raf=requestAnimationFrame(frame);}});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop('画面已暂停，请刷新后重新入园。');cancelAnimationFrame(raf);if(join)join.disabled=true;});
  loadPark();raf=requestAnimationFrame(frame);

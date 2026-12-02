@@ -22,10 +22,13 @@ class VisionEngine:
         if not self.lock.acquire(blocking=False):
             raise VisionBusy()
         try:
-            with Image.open(io.BytesIO(raw)) as image:
-                if image.format != 'JPEG' or not (1 <= image.width <= 640 and 1 <= image.height <= 480):
-                    raise ValueError('Expected JPEG up to 640x480')
-                rgb = image.convert('RGB')
+            try:
+                with Image.open(io.BytesIO(raw)) as image:
+                    if image.format != 'JPEG' or not (1 <= image.width <= 640 and 1 <= image.height <= 480):
+                        raise ValueError('Expected JPEG up to 640x480')
+                    rgb = image.convert('RGB')
+            except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as exc:
+                raise ValueError('Invalid camera image') from exc
             import mediapipe as mp
             import numpy as np
             vision = mp.tasks.vision
@@ -36,7 +39,9 @@ class VisionEngine:
                 if not enabled:
                     continue
                 if name not in self.tasks:
-                    base = mp.tasks.BaseOptions(model_asset_path=str(self.models / (name + '_landmarker.task')))
+                    # Python opens Unicode paths on Windows consistently across MediaPipe builds.
+                    model = (self.models / (name + '_landmarker.task')).read_bytes()
+                    base = mp.tasks.BaseOptions(model_asset_buffer=model)
                     # IMAGE mode never carries one user's tracking state to another.
                     options = (vision.FaceLandmarkerOptions(base_options=base, num_faces=1)
                                if name == 'face' else vision.HandLandmarkerOptions(base_options=base, num_hands=2))
@@ -48,8 +53,6 @@ class VisionEngine:
                     [{'x': p.x, 'y': p.y, 'z': p.z} for p in group] for group in points]}
             result['elapsedMs'] = round((time.perf_counter() - started) * 1000, 2)
             return result
-        except (UnidentifiedImageError, Image.DecompressionBombError, OSError) as exc:
-            raise ValueError('Invalid camera image') from exc
         finally:
             self.lock.release()
 

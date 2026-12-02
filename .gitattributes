@@ -1,1 +1,6 @@
 video/pait-island-demo-s1-s4.mp4 filter=lfs diff=lfs merge=lfs -text
+static/models/paw-commons-v3/*.glb filter=lfs diff=lfs merge=lfs -text
+static/models/paw-commons-v3/*.glb.gz filter=lfs diff=lfs merge=lfs -text
+static/models/petchat-realistic-islands-v1/*.glb filter=lfs diff=lfs merge=lfs -text
+static/models/petchat-realistic-islands-v1/*.glb.gz filter=lfs diff=lfs merge=lfs -text
+static/models/petchat-meadow-v1/mistwood-meadow.glb.gz filter=lfs diff=lfs merge=lfs -text

@@ -5,11 +5,15 @@
 <link rel="stylesheet" href="/static/css/island-home.css?v={{ app_version }}">
 {% endblock %}
 {% block body %}
-<main class="island-home" data-version="{{ app_version }}" data-cat-model="{{ cat_model }}">
- <canvas id="island-home-canvas" tabindex="0" aria-label="三维群岛：拖动旋转，滚轮或双指缩放。也可使用下方岛屿按钮选择。"></canvas>
- <div class="island-intro"><header class="island-heading"><span class="island-eyebrow">ABOVE THE CLOUDS / 云海之上</span><h1>在云海尽头，<br>与你相遇。</h1><p>穿过山风与晨雾，抵达它等你的地方。</p></header>
+<main class="island-home" data-scene="poster" data-version="{{ app_version }}" data-cat-model="{{ cat_model }}">
+ <picture class="island-poster" aria-hidden="true">
+  <source media="(max-aspect-ratio: 3/4)" srcset="/static/images/home/archipelago-portrait.webp">
+  <img src="/static/images/home/archipelago-wide.webp" alt="" fetchpriority="high">
+ </picture>
+ <canvas id="island-home-canvas" tabindex="-1" aria-label="三维群岛：拖动旋转，滚轮或双指缩放。也可使用下方岛屿按钮选择。"></canvas>
+ <div class="island-intro"><header class="island-heading"><span class="island-eyebrow">PAIT ISLAND / 派特岛</span><h1>在云海尽头，<br>与你相遇。</h1></header>
  <details class="island-shortcut-menu" open><summary>常用入口 <span aria-hidden="true">⌄</span></summary><nav class="island-shortcuts" aria-label="岛屿功能"><a href="/park">去爪心乐园见伙伴 ↗</a><a href="/cat-agent-monitor">猫咪探索观测台 ↗</a><a href="/cat-market">装扮商店 ↗</a><a href="/supplies">派特补给站 ↗</a><a href="/pet-studio">把我的宠物带到岛上 ↗</a></nav></details></div>
- <div class="island-tools" aria-label="视角控制"><button id="island-overview" type="button">群岛全景</button><button id="island-rotate" type="button" aria-pressed="false">自动环绕</button><button id="island-zoom-in" aria-label="拉近视角" type="button">＋</button><button id="island-zoom-out" aria-label="拉远视角" type="button">－</button></div>
+ <div class="island-tools" aria-label="视角控制"><button id="island-start-3d" type="button" hidden>开启 3D</button><button id="island-tour" type="button" aria-pressed="false">沉浸巡游</button><button id="island-overview" type="button">群岛全景</button><button id="island-rotate" type="button" aria-pressed="false">自动环绕</button><button id="island-zoom-in" aria-label="拉近视角" type="button">＋</button><button id="island-zoom-out" aria-label="拉远视角" type="button">－</button></div>
  <div class="island-world-labels" aria-label="空间中的岛屿"></div>
  <section class="island-console" aria-label="选择小岛">
   <div class="island-selection"><div><span id="island-kicker">四座生活岛 · 一座公共乐园</span><h2 id="island-name">先四处看看吧</h2><p id="island-description">拖动环绕 · 滚轮缩放 · 点击岛屿近看</p></div><a id="island-enter" href="/den?pet=1&enter=island">去见球球 <span>↗</span></a></div>
@@ -21,18 +25,20 @@
   <a class="island-choice" data-theme="park" data-title="爪心乐园" data-pet="公共乐园 · 在线相遇" data-description="带伙伴来草坪上打招呼、玩彩球，和在线伙伴一起休息。" href="/park"><i></i><span>爪心乐园<small>一起玩一会儿</small></span><b aria-hidden="true">↗</b></a>
   </div>
  </section>
- <p id="island-preview-status" role="status">正在展开云端群岛…</p>
+ <p class="island-tour-caption" id="island-tour-caption" hidden></p>
+ <p id="island-preview-status" role="status">选择岛屿即可进入</p>
  <div class="island-vignette" aria-hidden="true"></div>
  <div class="island-flight" aria-hidden="true"></div>
 </main>
 {% endblock %}
 {% block script %}
-<script src="/static/js/vendor/three.min.js"></script>
-<script src="/static/js/vendor/GLTFLoader.js"></script>
-<script src="/static/js/vendor/OrbitControls.js"></script>
-<script src="/static/js/den/selected-assets.js?v={{ app_version }}"></script>
-<script src="/static/js/home-atmosphere.js?v={{ app_version }}"></script>
-<script src="/static/js/home-resident.js?v={{ app_version }}"></script>
-<script src="/static/js/park-scene.js?v={{ app_version }}"></script>
-<script src="/static/js/island-home.js?v={{ app_version }}"></script>
+<script src="/static/js/vendor/three.min.js" defer></script>
+<script src="/static/js/vendor/GLTFLoader.js" defer></script>
+<script src="/static/js/vendor/OrbitControls.js" defer></script>
+<script src="/static/js/den/selected-assets.js?v={{ app_version }}" defer></script>
+<script src="/static/js/home-atmosphere.js?v={{ app_version }}" defer></script>
+<script src="/static/js/archipelago-atmosphere.js?v={{ app_version }}" defer></script>
+<script src="/static/js/home-resident.js?v={{ app_version }}" defer></script>
+<script src="/static/js/park-scene.js?v={{ app_version }}" defer></script>
+<script src="/static/js/island-home.js?v={{ app_version }}" defer></script>
 {% endblock %}

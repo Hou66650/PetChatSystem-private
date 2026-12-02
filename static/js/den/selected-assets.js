@@ -74,7 +74,7 @@
             }catch(_){return null;}
         }
         async forget(url){const key=this.key(url);if(key)try{await this.store.remove(key);}catch(_){};}
-        async read(url,{signal,progress,fetcher,force=false}){
+        async read(url,{signal,progress,fetcher,force=false,quiet=false}){
             check(signal);const key=this.key(url);let saved=null;
             if(key&&!force)try{saved=await this.store.get(key);}catch(_){}
             check(signal);
@@ -89,7 +89,7 @@
             try {
             try{
                 progress?.update(saved?'正在检查模型更新':'正在下载三维模型');
-                response=await fetcher(key||url,{signal:controller.signal,paitTask:progress,paitCacheFallback:!!saved,...(key?{headers,cache:'no-store'}:{})});
+                response=await fetcher(key||url,{signal:controller.signal,paitTask:progress,paitQuiet:quiet,paitCacheFallback:!!saved,...(key?{headers,cache:'no-store'}:{})});
             }catch(error){
                 check(signal);
                 // Never make cancellation look like a successful cached load.
@@ -140,12 +140,12 @@
         constructor(loader,fetcher=(...args)=>fetch(...args),cache=modelCache){this.loader=loader;this.fetcher=fetcher;this.cache=cache;this.current=null;}
         begin(){this.current?.abort();this.current=new AbortController();return this.current;}
         active(ticket){return ticket===this.current&&!ticket.signal.aborted;}
-        async glb(url,ticket){
+        async glb(url,ticket,{quiet=false}={}){
             if(!this.active(ticket))throw aborted();
-            const progress=globalThis.PaitLoading?.start('正在准备三维模型');
+            const progress=quiet?undefined:globalThis.PaitLoading?.start('正在准备三维模型');
             const cancel=()=>progress?.cancel();ticket.signal.addEventListener('abort',cancel,{once:true});
             try {
-            let loaded=await this.cache.read(url,{signal:ticket.signal,progress,fetcher:this.fetcher});
+            let loaded=await this.cache.read(url,{signal:ticket.signal,progress,fetcher:this.fetcher,quiet});
             const parse=async()=>{
                 if(!this.active(ticket))throw aborted();
                 progress?.update(loaded.cached?'正在解析本地模型与材质':'正在解析模型与材质');
@@ -155,7 +155,7 @@
             try{gltf=await parse();}catch(error){
                 if(!loaded.cached||!this.active(ticket))throw error;
                 await this.cache.forget(url);
-                loaded=await this.cache.read(url,{signal:ticket.signal,progress,fetcher:this.fetcher,force:true});
+                loaded=await this.cache.read(url,{signal:ticket.signal,progress,fetcher:this.fetcher,force:true,quiet});
                 gltf=await parse();
             }
             if(!this.active(ticket)){disposeTree(gltf.scene);throw aborted();}

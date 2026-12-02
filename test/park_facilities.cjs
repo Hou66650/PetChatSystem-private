@@ -4,7 +4,7 @@ const THREE=require('../static/js/vendor/three.min.js');
 vm.runInNewContext(fs.readFileSync('static/js/vendor/GLTFLoader.js','utf8'),{THREE,console,TextDecoder,URL,Blob,self:{URL},setTimeout,clearTimeout});
 THREE.TextureLoader.prototype.load=function(url,onLoad){const t=new THREE.Texture();queueMicrotask(()=>onLoad(t));return t;};
 (async()=>{
- const raw=fs.readFileSync('static/models/paw-commons-v2/play.glb');const gltf=await new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'',resolve,reject));gltf.scene.updateMatrixWorld(true);
+ const raw=fs.readFileSync('static/models/paw-commons-v3/play.glb');const gltf=await new Promise((resolve,reject)=>new THREE.GLTFLoader().parse(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'',resolve,reject));gltf.scene.updateMatrixWorld(true);
  const structural=[];gltf.scene.traverse(o=>{if(o.isMesh&&!/leaf|flower|daisy|verbena|moss/i.test(o.material.name))structural.push(o);});
  for(const f of layout.facilities){
   const total=F.length(f),start=F.sample(f,0),end=F.sample(f,total);assert(nav.inside(start.x,start.z));assert(nav.inside(end.x,end.z));assert(nav.route({x:3,z:3},start).length);

@@ -1,0 +1,20 @@
+{
+  "source": "art/paw-commons-v3/paw-commons-quality.blend",
+  "transport": "Blender MCP",
+  "tiers": {
+    "preview": {
+      "triangles": 239719,
+      "meshes": 31,
+      "bytes": 11438148,
+      "gzipBytes": 5702868,
+      "sha256": "574a85b6a6f8a809725a8850b2f46d63ff0ec8dfe046cd476cb4ebd9ce746bbf"
+    },
+    "play": {
+      "triangles": 831411,
+      "meshes": 31,
+      "bytes": 39521804,
+      "gzipBytes": 14548258,
+      "sha256": "43ac10587ebc5994b8db98f26f24ccaccaa90eb367791acf53b4443331c91401"
+    }
+  }
+}

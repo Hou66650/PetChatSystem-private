@@ -28,3 +28,51 @@ body.park-expanded>.navbar,body.park-interface-hidden>.navbar{display:none}
 #pet-park.park-interface-hidden .park-heading,#pet-park.park-interface-hidden .park-presence,#pet-park.park-interface-hidden .park-dock,#pet-park.park-interface-hidden #park-fullscreen,#pet-park.park-interface-hidden .park-view-message{display:none}
 #pet-park.park-interface-hidden .park-view-controls{top:auto;bottom:max(14px,env(safe-area-inset-bottom,0px));right:max(14px,env(safe-area-inset-right,0px))}
 #pet-park.park-interface-hidden #park-visibility{background:#f7faf0c9}
+
+/* Warm horizon and slate controls leave the landscape in the foreground. */
+#pet-park{background:#526786;color:#f7f4ed}
+#pet-park::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 53% 51%,transparent 47%,#132a444e 100%),linear-gradient(180deg,#152e4a40 0%,transparent 26%,transparent 65%,#182c4357 100%)}
+.park-heading,.park-dock,.park-presence{z-index:2}
+.park-heading{top:clamp(21px,5vh,56px);left:5%;color:#fff8e9;text-shadow:0 2px 16px #182c49dc}
+.park-heading a,.park-heading p{color:#f9ecdb}
+.park-heading a{display:inline-block;min-height:38px}
+.park-heading p{margin:clamp(6px,2vh,25px) 0 6px;letter-spacing:.23em}
+.park-heading h1{font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:clamp(32px,4.4vw,68px);letter-spacing:.12em;line-height:1.13;margin:7px 0 12px}
+.park-heading span{color:#fff3df}
+.park-dock,.park-presence,#pet-park[data-render-profile=harmony] .park-dock,#pet-park[data-render-profile=harmony] .park-presence{background:#172a3bdf;color:#f8f3e8;border-color:#d6d5d34a;box-shadow:0 14px 40px #0f213452}
+.park-presence{width:min(215px,33vw);padding:0 13px 12px}
+.park-presence:not([open]){width:max-content;max-width:46vw;padding-bottom:0}
+.park-presence summary,.park-privacy summary{cursor:pointer;min-height:44px;padding:11px 1px;box-sizing:border-box;color:#f9ead5;font-size:13px}
+.park-presence summary::marker,.park-privacy summary::marker,.park-help summary::marker{color:#e7bd8b}
+.park-presence p,.park-presence button,.park-dock small,.park-agent span,.park-help summary{color:#e5e9ee}
+.park-dock{left:4%;transform:none;width:min(660px,92%);padding:12px 16px;bottom:max(14px,env(safe-area-inset-bottom,0px))}
+.park-dock:not(:focus-within){scrollbar-color:#8394a8 transparent}
+.park-dock #park-join,.park-login{background:#f1d3a5;color:#253348;border-color:#ffe1a9;font-weight:600}
+.park-login{display:inline-flex;align-items:center}
+.park-dock select,.park-dock button:not(#park-join){background:#32485e;color:#fff8eb;border-color:#a6bacd65}
+.park-dock button:disabled{opacity:.6}
+.park-view-controls button,#pet-park.park-interface-hidden #park-visibility{color:#f9ebdc;background:#1c3044e6;border-color:#fff6e86a}
+.park-view-message{color:#fff3de;background:#263a50;padding:6px 10px;border-radius:8px}
+.park-privacy{margin-top:6px}
+.park-privacy summary{min-height:32px;padding:7px 1px;font-size:11px}
+.park-privacy small{margin:0 0 6px}
+#pet-park:not(.park-has-session) .park-agent,#pet-park:not(.park-has-session) .park-help{display:none}
+@media(max-width:700px),(max-height:510px){
+ .park-heading{top:14px;left:4%}
+ .park-heading p{margin:5px 0 2px;letter-spacing:.1em}
+ .park-heading h1{font-size:clamp(25px,4vw,38px);margin:4px 0}
+ .park-heading span{display:none}
+ .park-presence{padding-inline:10px}
+ .park-dock,#pet-park[data-render-profile=harmony] .park-dock{max-height:34%;left:4%;width:min(92%,660px);padding:9px 10px;bottom:max(8px,env(safe-area-inset-bottom,0px))}
+ .park-dock p,.park-agent span{font-size:11px}
+ .park-dock p{margin-bottom:6px}
+ .park-view-controls{gap:6px;top:10px}
+ .park-view-controls button{font-size:12px;padding:8px 10px}
+ #pet-park .park-presence{top:61px}
+ .park-agent{gap:8px;margin-top:6px}
+}
+@media(orientation:landscape) and (max-height:510px){
+ .park-heading p{display:none}
+ .park-dock,#pet-park[data-render-profile=harmony] .park-dock{width:min(56%,560px);max-height:31%}
+ #pet-park .park-presence{max-height:45%}
+}

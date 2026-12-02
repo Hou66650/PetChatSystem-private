@@ -45,14 +45,11 @@ def about():
     return render_template('about_us.html')
 
 
-@bp.route('/static/models/home-islands/<theme>.glb')
-def home_island_model(theme):
-    """Lossless transfer compression keeps island geometry intact."""
-    if theme not in ('sakura', 'snow', 'camp', 'room'):
-        abort(404)
-    directory = Path(current_app.static_folder) / 'models' / 'home-islands'
-    compressed = request.accept_encodings['gzip'] > 0 and (directory / (theme + '.glb.gz')).is_file()
-    filename = theme + ('.glb.gz' if compressed else '.glb')
+def _send_island_model(asset_dir, name):
+    directory = Path(current_app.static_folder) / 'models' / asset_dir
+    compressed_path = directory / (name + '.glb.gz')
+    compressed = request.accept_encodings['gzip'] > 0 and compressed_path.is_file()
+    filename = name + ('.glb.gz' if compressed else '.glb')
     response = send_from_directory(directory, filename, mimetype='model/gltf-binary', max_age=3600)
     response.vary.add('Accept-Encoding')
     if compressed:
@@ -60,18 +57,32 @@ def home_island_model(theme):
     return response
 
 
+@bp.route('/static/models/home-islands/<theme>.glb')
+def home_island_model(theme):
+    if theme not in ('sakura', 'snow', 'camp', 'room'):
+        abort(404)
+    return _send_island_model('home-islands', theme)
+
+
+@bp.route('/static/models/petchat-realistic-islands-v1/<theme>.glb')
+def realistic_island_model(theme):
+    if theme not in ('sakura', 'snow', 'camp'):
+        abort(404)
+    return _send_island_model('petchat-realistic-islands-v1', theme)
+
+
+@bp.route('/static/models/petchat-meadow-v1/mistwood-meadow.glb')
+def meadow_island_model():
+    return _send_island_model('petchat-meadow-v1', 'mistwood-meadow')
+
+
 @bp.route('/static/models/paw-commons-v2/preview.glb', defaults={'tier': 'preview'})
 @bp.route('/static/models/paw-commons-v2/play.glb', defaults={'tier': 'play'})
-def public_park_model(tier):
+@bp.route('/static/models/paw-commons-v3/<tier>.glb', defaults={'asset_dir': 'paw-commons-v3'})
+def public_park_model(tier, asset_dir='paw-commons-v2'):
     if tier not in ('preview', 'play'):
         abort(404)
-    directory = Path(current_app.static_folder) / 'models' / 'paw-commons-v2'
-    compressed = request.accept_encodings['gzip'] > 0 and (directory / (tier + '.glb.gz')).is_file()
-    response = send_from_directory(directory, tier + ('.glb.gz' if compressed else '.glb'), mimetype='model/gltf-binary', max_age=3600)
-    response.vary.add('Accept-Encoding')
-    if compressed:
-        response.headers['Content-Encoding'] = 'gzip'
-    return response
+    return _send_island_model(asset_dir, tier)
 
 
 @bp.route('/logout')

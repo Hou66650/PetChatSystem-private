@@ -163,8 +163,13 @@ class ParkTests(unittest.TestCase):
 
     def test_scene_asset_compression_cache_and_scope(self):
         import gzip
-        for tier in ('preview','play'):
-            path='/static/models/paw-commons-v2/'+tier+'.glb'
+        models = (
+            *(f'paw-commons-{version}/{tier}' for version in ('v2', 'v3') for tier in ('preview', 'play')),
+            *(f'petchat-realistic-islands-v1/{island}' for island in ('sakura', 'snow', 'camp')),
+            'petchat-meadow-v1/mistwood-meadow',
+        )
+        for model in models:
+            path = f'/static/models/{model}.glb'
             raw=self.a.get(path,headers={'Accept-Encoding':'identity'})
             packed=self.a.get(path,headers={'Accept-Encoding':'gzip'})
             self.assertEqual(raw.status_code,200)

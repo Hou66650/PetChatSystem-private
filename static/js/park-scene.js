@@ -45,9 +45,9 @@
   group.userData.walkRadius={x:8,z:6};return group;
  }
  function inside(x,z){return Number.isFinite(x)&&Number.isFinite(z)&&(x/8)**2+(z/6)**2<=1;}
- async function load(T,{tier='play',loader,ticket,version=''}){
+ async function load(T,{tier='play',loader,ticket,version='',quiet=false}){
   if(!['play','preview'].includes(tier))throw new Error('Unknown park tier');
-  const gltf=await loader.glb('/static/models/paw-commons-v2/'+tier+'.glb?v='+encodeURIComponent(version),ticket);
+  const gltf=await loader.glb('/static/models/paw-commons-v3/'+tier+'.glb?v='+encodeURIComponent(version),ticket,{quiet});
   gltf.scene.name='Paw Commons '+tier;gltf.scene.userData.parkTier=tier;
   gltf.scene.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;});
   return gltf;

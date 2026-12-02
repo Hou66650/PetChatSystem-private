@@ -1,5 +1,6 @@
 // Run the isolated loopback test/park_review_server.py fixture first.
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const base=process.env.PET_TEST_BASE||'http://127.0.0.1:5088';
 const nav=require('../static/js/park-navigation.js').create(require('../static/models/paw-commons-v2/navigation.json'));
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.PET_TEST_CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-webgl','--ignore-gpu-blocklist']});
@@ -8,13 +9,13 @@ const nav=require('../static/js/park-navigation.js').create(require('../static/m
   page.on('pageerror',e=>errors.push(e.message));
   // Read the actual camera; page layout/controls may adjust it after startup.
   await page.route('**/static/js/public-park.js*',async route=>{const response=await route.fetch(),source=await response.text();assert(source.includes('const self={x:0,z:0,yaw:0};'));await route.fulfill({response,body:source.replace('const self={x:0,z:0,yaw:0};','const self={x:0,z:0,yaw:0};window.__parkTestCamera=camera;').replace('function destination(p,message,fromOwner=true){','function destination(p,message,fromOwner=true){window.__parkPicked={...p};')});});
-  await page.route('**/static/models/paw-commons-v2/play.glb*',route=>fail?route.abort():route.continue());
-  await page.goto('http://127.0.0.1:5088/__qa/park-a');
+  await page.route('**/static/models/paw-commons-v3/play.glb*',route=>fail?route.abort():route.continue());
+  await page.goto(base+'/__qa/park-a');
   await page.waitForFunction(()=>document.querySelector('#pet-park').dataset.scene==='failed');
   assert(await page.locator('#park-join').isDisabled());assert(await page.locator('#park-retry').isVisible());
   fail=false;await page.locator('#park-retry').click();await page.waitForFunction(()=>document.querySelector('#pet-park').dataset.scene==='ready',null,{timeout:30000});
   await page.locator('#park-join').click();await page.locator('#park-auto').click();await page.waitForTimeout(6500);
-  const snapshot=async()=> (await (await page.request.get('http://127.0.0.1:5088/api/park')).json()).players.find(p=>p.mine);
+  const snapshot=async()=> (await (await page.request.get(base+'/api/park')).json()).players.find(p=>p.mine);
   const start=await snapshot();assert(start);
   const target=nav.nearest({x:.6-start.x,z:-1.6-start.z});assert(!nav.segment(start,target),'journey must cross the tree without routing');
   const point=await page.evaluate(target=>{
@@ -34,7 +35,7 @@ const nav=require('../static/js/park-navigation.js').create(require('../static/m
   if(!reached)console.error({start:{x:start.x,z:start.z},target,last:{x:prior.x,z:prior.z},sync,status:await page.locator('#park-status').textContent()});
   assert(reached,'click destination reached by routing around central tree');assert(sync.length>2);assert(sync.every(s=>s===200),'no collision or resync errors');
   await page.locator('#park-leave').click();
-  const conditional=[];page.on('request',r=>{if(r.url().includes('/paw-commons-v2/play.glb'))conditional.push(r.headers()['if-none-match']);});
+  const conditional=[];page.on('request',r=>{if(r.url().includes('/paw-commons-v3/play.glb'))conditional.push(r.headers()['if-none-match']);});
   await page.reload();await page.waitForFunction(()=>document.querySelector('#pet-park').dataset.scene==='ready',null,{timeout:30000});
   assert(conditional.some(Boolean),'IndexedDB warm load revalidates the stored model');
   assert.deepEqual(errors,[]);console.log('PASS runtime failure/retry, client routing with server validation ('+samples+' samples), persistent cache revalidation');
