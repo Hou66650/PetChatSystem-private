@@ -350,3 +350,39 @@ body:has(.island-home) > .navbar .burger {
 
   .island-home .island-selection h2 { font-size: 27px; }
 }
+.island-home .island-intro-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.island-home .island-restoration-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 9px 14px;
+  color: #241d20;
+  background: #ffe1abc7;
+  border: 1px solid #ffedc9b5;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px #0d18272e;
+  font-size: clamp(14px, 2.8vw, 16px);
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: auto;
+  backdrop-filter: blur(8px);
+}
+
+.island-home .island-restoration-link:hover {
+  color: #241d20;
+  background: #ffe7b9;
+  text-decoration: none;
+}
+
+.island-home .island-restoration-link:focus-visible {
+  outline: 2px solid #fff4da;
+  outline-offset: 3px;
+}

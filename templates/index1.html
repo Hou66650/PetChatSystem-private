@@ -12,7 +12,11 @@
  </picture>
  <canvas id="island-home-canvas" tabindex="-1" aria-label="三维群岛：拖动旋转，滚轮或双指缩放。也可使用下方岛屿按钮选择。"></canvas>
  <div class="island-intro"><header class="island-heading"><span class="island-eyebrow">PAIT ISLAND / 派特岛</span><h1>在云海尽头，<br>与你相遇。</h1></header>
- <details class="island-shortcut-menu" open><summary>常用入口 <span aria-hidden="true">⌄</span></summary><nav class="island-shortcuts" aria-label="岛屿功能"><a href="/park">去爪心乐园见伙伴 ↗</a><a href="/cat-agent-monitor">猫咪探索观测台 ↗</a><a href="/cat-market">装扮商店 ↗</a><a href="/supplies">派特补给站 ↗</a><a href="/pet-studio">把我的宠物带到岛上 ↗</a></nav></details></div>
+  <div class="island-intro-actions">
+   <a class="island-restoration-link" href="{{ url_for('pet_restoration.page') }}">数字宠物还原 <span aria-hidden="true">↗</span></a>
+   <details class="island-shortcut-menu" open><summary>常用入口 <span aria-hidden="true">⌄</span></summary><nav class="island-shortcuts" aria-label="岛屿功能"><a href="/park">去爪心乐园见伙伴 ↗</a><a href="/cat-agent-monitor">猫咪探索观测台 ↗</a><a href="/cat-market">装扮商店 ↗</a><a href="/supplies">派特补给站 ↗</a><a href="/pet-studio">把我的宠物带到岛上 ↗</a></nav></details>
+  </div>
+ </div>
  <div class="island-tools" aria-label="视角控制"><button id="island-start-3d" type="button" hidden>开启 3D</button><button id="island-tour" type="button" aria-pressed="false">沉浸巡游</button><button id="island-overview" type="button">群岛全景</button><button id="island-rotate" type="button" aria-pressed="false">自动环绕</button><button id="island-zoom-in" aria-label="拉近视角" type="button">＋</button><button id="island-zoom-out" aria-label="拉远视角" type="button">－</button></div>
  <div class="island-world-labels" aria-label="空间中的岛屿"></div>
  <section class="island-console" aria-label="选择小岛">

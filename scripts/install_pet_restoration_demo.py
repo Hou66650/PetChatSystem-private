@@ -24,6 +24,17 @@ def _adapt_page(path):
     page = _replace_once(
         page, 'class="brand" href="./"', 'class="brand" href="../"',
     )
+    # Earlier prepared cases used a star in the header and supplied no favicon.
+    if '<span class="mark" aria-hidden="true">✦</span>' in page:
+        page = _replace_once(
+            page, '<span class="mark" aria-hidden="true">✦</span>',
+            '<img src="./pait-app-icon-f5.png" width="39" height="39" alt="" style="border-radius: 24%">',
+        )
+    page = _replace_once(page, 'src="./pait-app-icon-f5.png"', 'src="../static/images/pait-app-icon-f5.png"')
+    if 'href="./pait-app-icon-f5.svg"' in page:
+        page = _replace_once(page, 'href="./pait-app-icon-f5.svg"', 'href="../static/images/pait-app-icon-f5.svg"')
+    else:
+        page = _replace_once(page, '</head>', '  <link rel="icon" type="image/svg+xml" href="../static/images/pait-app-icon-f5.svg">\n</head>')
     page = _replace_once(
         page, '<title>汤圆 · 派特岛</title>', '<title>数字宠物还原 · 派特岛</title>',
     )
