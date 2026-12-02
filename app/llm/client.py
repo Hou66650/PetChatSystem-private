@@ -18,6 +18,9 @@ class LLMError(RuntimeError):
     """LLM 调用失败（重试耗尽、鉴权失败或返回格式异常）。"""
 
 
+GLM_NOT_CONFIGURED = 'GLM_API_KEY 未配置：请检查 .env 文件'
+
+
 class PlanningError(LLMError):
     def __init__(self, message, kind='unavailable', retry_after=0):
         super().__init__(message)
@@ -31,8 +34,7 @@ class GLMClient:
                  timeout=60, image_timeout=180,
                  max_retries=3, retry_delay=2, max_concurrency=2,
                  trust_env=False):
-        if not api_key:
-            raise LLMError('GLM_API_KEY 未配置：请检查 .env 文件')
+        self._configured = bool(api_key)
         self.base_url = base_url.rstrip('/')
         self.models = list(models) or ['glm-4.5-flash']
         self.vision_model = vision_model
@@ -44,10 +46,9 @@ class GLMClient:
         self._sem = threading.BoundedSemaphore(max_concurrency)
         self.session = requests.Session()
         self.session.trust_env = trust_env
-        self.session.headers.update({
-            'Authorization': f'Bearer {api_key}',
-            'Content-Type': 'application/json',
-        })
+        self.session.headers['Content-Type'] = 'application/json'
+        if self._configured:
+            self.session.headers['Authorization'] = f'Bearer {api_key}'
         # 图片下载专用会话：不带 Authorization（发给图片 CDN 会被 403），
         # 但同样遵循 trust_env 直连策略
         self._download_session = requests.Session()
@@ -58,6 +59,8 @@ class GLMClient:
     # 429 指数退避（2s→4s→8s）并尊重 Retry-After——快速重试会加重限流。
     # ------------------------------------------------------------------
     def _post(self, path, payload, timeout=None):
+        if not self._configured:
+            raise LLMError(GLM_NOT_CONFIGURED)
         url = f'{self.base_url}{path}'
         last_err = None
         for attempt in range(self.max_retries):
@@ -111,6 +114,8 @@ class GLMClient:
 
     def plan_once(self, messages):
         """One bounded low-priority call; frontend allows 32s for connect + read."""
+        if not self._configured:
+            raise PlanningError(GLM_NOT_CONFIGURED, kind='auth')
         if not self._sem.acquire(blocking=False):
             raise PlanningError('对话正在使用模型，探索使用本地策略',kind='busy',retry_after=8)
         try:
@@ -143,6 +148,8 @@ class GLMClient:
 
     def observe_pet_memory(self, image_bytes, prompt):
         """One explicit visual request. Unknown outcomes are never auto-retried."""
+        if not self._configured:
+            raise LLMError(GLM_NOT_CONFIGURED)
         payload = {'model': self.vision_model, 'temperature': 0.1, 'max_tokens': 900,
                    'messages': [{'role': 'user', 'content': [
                        {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,'+base64.b64encode(image_bytes).decode()}},

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}数字宠物还原 · 派特岛{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/pet-studio.css', v=app_version) }}">{% endblock %}
+{% block body %}
+<main class="pet-studio">
+  <header>
+    <h1>数字宠物还原</h1>
+    <p>从宠物的照片、视频和录音中保留外貌、动作和声音。</p>
+    {% if local_access %}
+      <p>这台电脑还没有安装汤圆的还原案例。</p>
+    {% else %}
+      <p>汤圆案例使用本机的研究素材，可在安装案例的电脑上打开派特岛预览。</p>
+    {% endif %}
+    <p>你也可以在宠物档案里整理自己伙伴的素材和记忆。</p>
+  </header>
+  <div class="studio-actions">
+    <a class="btn-primary" href="{{ url_for('pet_studio.page') }}">打开我的宠物档案</a>
+    <a class="btn-outline" href="{{ url_for('main.index') }}">回到群岛</a>
+  </div>
+</main>
+{% endblock %}

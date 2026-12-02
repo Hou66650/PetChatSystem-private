@@ -26,6 +26,18 @@ python run.py                        # 启动 http://127.0.0.1:5000
 python test/refactor_e2e.py
 ```
 
+## 数字宠物还原
+
+在派特岛顶栏选择「数字宠物还原」，也可从「把我的宠物带到岛上」进入。开发机可将 PetBehaviorLab 已准备好的整套网页演示安装到原站服务，不依赖另一个端口。
+
+```powershell
+python scripts/install_pet_restoration_demo.py "D:/PetBehaviorLab/runs/tangyuan-texture-demo/site-final"
+```
+
+启动派特岛后访问 `/pet-restoration/`。汤圆案例的原始素材匹配在浏览器中完成，可查看汇聚动画、外观环视、三段实时骨骼动作和原声候选。页面播放已准备好的案例，任意素材的自动还原仍在研究。原站的私人宠物档案和上传流程继续使用 `/pet-studio`。
+
+安装目录 `uploads/pet-restoration-demo` 只在部署电脑本机使用。案例的图像、录音、研究模型和素材清单均不入 Git。公网及通过代理访问时显示介绍与宠物档案入口。按 [SMAL](https://smal.is.tue.mpg.de/license.html) 和 [BITE](https://github.com/runa91/bite_release/blob/master/LICENSE) 的许可要求，公开发布需要核对可分发的模型及素材授权。
+
 ## 目录结构
 
 ```
@@ -59,7 +71,7 @@ book.py                 旧入口已退役，运行会提示改用 run.py（旧�
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `GLM_API_KEY` | 无（必填） | 智谱开放平台 Key |
+| `GLM_API_KEY` | 无 | 聊天、看图和绘图需要智谱开放平台 Key |
 | `GLM_BASE_URL` | `https://open.bigmodel.cn/api/paas/v4` | 可换任何 OpenAI 兼容服务 |
 | `GLM_MODELS` | `glm-4.5-flash` | 对话模型白名单（逗号分隔），前端下拉框由此生成 |
 | `GLM_VISION_MODEL` | `glm-4v-flash` | 识图模型（头像管线第一步） |
